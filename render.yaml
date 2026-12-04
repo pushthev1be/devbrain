@@ -1,0 +1,16 @@
+# Render Blueprint for a hosted DevBrain server.
+# Dashboard: New + > Blueprint > pick this repo. Render builds the Dockerfile.
+services:
+  - type: web
+    name: devbrain
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free            # sleeps after ~15 min idle; "starter" stays awake
+    healthCheckPath: /health
+    envVars:
+      - key: DEVBRAIN_HOST
+        value: 0.0.0.0    # listen publicly; the server refuses this without a token
+      - key: DEVBRAIN_TOKEN
+        generateValue: true   # Render creates a random token; copy it from the dashboard
+      - key: MONGODB_URI
+        sync: false       # entered in the dashboard; Render's disk is wiped on redeploy
