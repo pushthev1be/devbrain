@@ -84,6 +84,14 @@ describe('checkRequest', () => {
     it('leaves the page shell and health probe open', () => {
       expect(checkRequest(req('/', { host: 'devbrain.run.app' }), exposed)).toBeNull();
       expect(checkRequest(req('/health', { host: 'devbrain.run.app' }), exposed)).toBeNull();
+      for (const page of ['/app', '/dashboard', '/favicon.svg', '/demo.mp4', '/demo-poster.jpg']) {
+        expect(checkRequest(req(page, { host: 'devbrain.run.app' }), exposed)).toBeNull();
+      }
+    });
+    it('keeps the data behind the token even when the pages are open', () => {
+      for (const path of ['/api/projects', '/api/project', '/api/search', '/api/stats']) {
+        expect(checkRequest(req(path, { host: 'devbrain.run.app' }), exposed)?.status).toBe(401);
+      }
     });
     it('does not accept any Host when exposed, but still checks Origin', () => {
       const r = checkRequest(req('/api/save', { host: 'devbrain.run.app', origin: 'https://evil.example', authorization: 'Bearer tok-123' }, 'POST'), exposed);

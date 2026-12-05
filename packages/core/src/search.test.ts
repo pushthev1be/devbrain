@@ -688,3 +688,43 @@ describe('preciseSearch ranking', () => {
     expect(old(coin)).toBeGreaterThan(old(same));
   });
 });
+
+// ── buildContext: standing rules ─────────────────────────────────────────────
+
+describe('buildContext standing rules', () => {
+  // From a simulated session: the project's only entry was a tax rule saved one
+  // session earlier, and a briefing for a differently-worded task left it out.
+  const project = makeProject();
+  const rule = makeEntry({
+    id: 'rule', type: 'decision', embedding: undefined,
+    title: 'Cart tax rule: tax per line, round each line to the cent half up, then sum',
+    content: 'Finance confirmed every invoice works this way.',
+  });
+
+  it('carries this project\'s decisions even when the task shares no words with them', () => {
+    const ctx = buildContext([rule], project, undefined, 'add orderSummary for the receipt page');
+    expect(ctx.decisions.map(r => r.entry.id)).toContain('rule');
+  });
+
+  it('carries this project\'s stack facts the same way', () => {
+    const fact = makeEntry({ ...rule, id: 'py38', type: 'stack', title: 'All code must stay Python 3.8 compatible' });
+    const ctx = buildContext([fact], project, undefined, 'add classify_status order status mapping');
+    expect(ctx.stacks.map(r => r.entry.id)).toContain('py38');
+  });
+
+  it('does not carry another project\'s decisions that way', () => {
+    const other = makeEntry({ ...rule, id: 'other', projectId: 'proj-2', project: makeProject({ id: 'proj-2', name: 'other' }) });
+    const ctx = buildContext([other], project, undefined, 'add orderSummary for the receipt page');
+    expect(ctx.decisions.map(r => r.entry.id)).not.toContain('other');
+  });
+
+  it('leaves out superseded decisions and keeps the list short', () => {
+    const many = Array.from({ length: 9 }, (_, i) =>
+      makeEntry({ ...rule, id: `r${i}`, title: `Rule number ${i} about something`, createdAt: Date.now() - i * 1000 }));
+    const old = makeEntry({ ...rule, id: 'old', supersededBy: 'r0' });
+    const ctx = buildContext([...many, old], project, undefined, 'unrelated wording entirely');
+    const ids = ctx.decisions.map(r => r.entry.id);
+    expect(ids).not.toContain('old');
+    expect(ids.length).toBeLessThanOrEqual(5);
+  });
+});

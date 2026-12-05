@@ -53,16 +53,25 @@ describe('the claims in PRIVACY.md', () => {
     }
   });
 
-  // "no outbound HTTP of its own". The dashboard's inline browser script calls
-  // the dashboard's own localhost endpoints, which is why it is exempt; a fetch
+  // "no outbound HTTP of its own". The dashboard's and the explorer's inline
+  // browser scripts call their own server's /api, which is why they are exempt
+  // (the next test holds the explorer to relative paths); a fetch
   // anywhere else would be a request from the user's machine to somewhere the
   // privacy page does not mention.
   it('makes no outbound request of its own outside the dashboard page script', () => {
     for (const { path, code } of sources()) {
-      if (path.endsWith('/dashboard.ts')) continue;
+      if (path.endsWith('/dashboard.ts') || path.endsWith('/explorer.ts')) continue;
       expect(code, `${path} makes an outbound request — PRIVACY.md says only a database you configure`)
         .not.toMatch(/\bfetch\(|https?\.(request|get)\(|axios\.|require\('got'\)/);
     }
+  });
+
+  // The explorer shows the user's memory, so it loads nothing from a third
+  // party: no web fonts, and every API call is to its own server.
+  it('keeps the explorer page on its own server', async () => {
+    const { HTML_EXPLORER } = await import('./explorer');
+    expect(HTML_EXPLORER).not.toMatch(/https?:\/\/(?!localhost)/);
+    for (const call of HTML_EXPLORER.match(/api\('[^']*/g) ?? []) expect(call).toMatch(/^api\('\//);
   });
 
   // "What DevBrain reads" is a table in PRIVACY.md. A read of a new path under
