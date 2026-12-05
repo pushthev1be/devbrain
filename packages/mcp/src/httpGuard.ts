@@ -46,7 +46,7 @@ const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 /** Routes that answer without a token: the page shell carries no data, and probes cannot send one. */
 // Page shells and the icon. Every one of them fetches its data from /api, which
 // still needs the token.
-const OPEN_PATHS = new Set(['/', '/app', '/dashboard', '/favicon.svg', '/health']);
+const OPEN_PATHS = new Set(['/', '/app', '/dashboard', '/favicon.svg', '/health', '/demo.mp4', '/demo-poster.jpg']);
 
 export function isLoopback(host: string): boolean {
   return LOOPBACK_HOSTNAMES.has(host.toLowerCase()) || /^127\./.test(host);
