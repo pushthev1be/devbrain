@@ -723,6 +723,15 @@ function requireSearch () {
 		        return `${weeks}w ago`;
 		    return `${months}mo ago`;
 		}
+		/**
+		 * Entry types that are rules for a project rather than events in it. `stack`
+		 * belongs here: measured in a simulated session, "all code must run on
+		 * Python 3.8" was saved as a stack fact, left out of the next briefing, and
+		 * the next session wrote `dict[str, str]`.
+		 */
+		const STANDING_TYPES = new Set(['decision', 'anti-pattern', 'stack']);
+		/** How many standing rules a briefing carries when the task does not name them. */
+		const STANDING_LIMIT = 5;
 		function buildContext(all, currentProject, queryEmbedding, queryText, queryCategory) {
 		    const now = Date.now();
 		    const maxAge = 365 * 24 * 60 * 60 * 1000;
@@ -767,6 +776,20 @@ function requireSearch () {
 		        : queryText?.trim()
 		            ? scored.filter(r => lexicallyRelevant(r.entry))
 		            : scored;
+		    // A project's standing rules come with every briefing, whatever the task's
+		    // wording. Measured in a simulated session: a decision saved one session
+		    // earlier ("tax each line, round each line, then sum") was the only entry in
+		    // the project, and a briefing for "add orderSummary for the receipt page"
+		    // left it out because the words do not overlap. A rule the agent is not told
+		    // about is a rule it breaks. The newest few, so a large project stays short.
+		    if (currentProject) {
+		        const standing = scored
+		            .filter(r => r.entry.projectId === currentProject.id && !r.entry.supersededBy &&
+		            STANDING_TYPES.has((0, types_1.normalizeType)(r.entry.type)) && !relevant.includes(r))
+		            .sort((a, b) => b.entry.createdAt - a.entry.createdAt)
+		            .slice(0, STANDING_LIMIT);
+		        relevant.push(...standing);
+		    }
 		    relevant.sort((a, b) => b.score - a.score);
 		    function dedupe(list, limit) {
 		        const out = [];

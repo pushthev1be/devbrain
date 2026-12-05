@@ -74,6 +74,14 @@ describe('the claims in PRIVACY.md', () => {
     for (const call of HTML_EXPLORER.match(/api\('[^']*/g) ?? []) expect(call).toMatch(/^api\('\//);
   });
 
+  // The replay page plays recordings embedded in it: it requests nothing, and
+  // the recordings carry no trace of the machine they were made on.
+  it('keeps the replay page self-contained and anonymous', async () => {
+    const { HTML_DEMO } = await import('./demo');
+    expect(HTML_DEMO).not.toMatch(/fetch\(|XMLHttpRequest|src="https?:|href="https?:/);
+    expect(HTML_DEMO).not.toMatch(/[A-Za-z]:\\\\Users|AppData|scratchpad/i);
+  });
+
   // "What DevBrain reads" is a table in PRIVACY.md. A read of a new path under
   // the home directory makes that table incomplete, which is the quiet way a
   // privacy page becomes untrue.

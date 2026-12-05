@@ -84,7 +84,7 @@ describe('checkRequest', () => {
     it('leaves the page shell and health probe open', () => {
       expect(checkRequest(req('/', { host: 'devbrain.run.app' }), exposed)).toBeNull();
       expect(checkRequest(req('/health', { host: 'devbrain.run.app' }), exposed)).toBeNull();
-      for (const page of ['/app', '/dashboard', '/favicon.svg']) {
+      for (const page of ['/app', '/demo', '/dashboard', '/favicon.svg']) {
         expect(checkRequest(req(page, { host: 'devbrain.run.app' }), exposed)).toBeNull();
       }
     });

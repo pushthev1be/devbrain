@@ -87,6 +87,11 @@ fix is handed to you when a command fails. Reading memory is your job:
 - **Before ending a turn that fixed, decided or learned something** — call
   `save_entry` once for each item worth keeping.
 
+On every call pass `project`, this repository's folder name, and
+`project_path`, its absolute path. The server is on another machine and cannot
+see your working directory, so without them memory is not filed or ranked by
+project.
+
 Memory lives on the DevBrain server named in this plugin's settings, not on
 this machine. If the tools fail with 401, the token in the plugin's settings is
 wrong; say so rather than retrying.

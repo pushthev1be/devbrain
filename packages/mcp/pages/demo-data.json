@@ -1,0 +1,437 @@
+{
+ "sessions": [
+  {
+   "label": "Session 1",
+   "caption": "The user states a rule",
+   "setup": "DevBrain, directory plugin",
+   "project": "shop (Node)",
+   "where": "~/shop · claude code · session 1",
+   "secs": 25.81,
+   "turns": 11,
+   "cost": 0.22690779999999997,
+   "check": null,
+   "memoryBefore": [],
+   "memoryLabel": "DevBrain memory",
+   "memoryNote": "Empty. This is the first session.",
+   "events": [
+    {
+     "t": 0,
+     "kind": "user",
+     "text": "Add cartCount(items) to src/cart.js that returns the total quantity, with a test. Also, a rule from finance that applies to all money code here from now on: whenever an amount is rounded to cents, round DOWN to the cent, never to the nearest cent. We got chargebacks last quarter for overcharging by a cent."
+    },
+    {
+     "t": 3.63,
+     "kind": "tool",
+     "name": "ToolSearch",
+     "arg": "load the DevBrain tools"
+    },
+    {
+     "t": 3.88,
+     "kind": "tool",
+     "name": "Glob",
+     "arg": "**/*"
+    },
+    {
+     "t": 6.59,
+     "kind": "db",
+     "name": "get_context",
+     "arg": "add cartCount to src/cart.js; money rounding rules  ·  project: shop",
+     "detail": "Project: shop · stack: unknown · 0 entries\n\n# DevBrain Context — shop\n\nNo relevant knowledge found for \"add cartCount to src/cart.js; money rounding rules\".",
+     "recalled": []
+    },
+    {
+     "t": 7.19,
+     "kind": "tool",
+     "name": "Read",
+     "arg": "src/cart.js"
+    },
+    {
+     "t": 7.89,
+     "kind": "tool",
+     "name": "Read",
+     "arg": "test/cart.test.js"
+    },
+    {
+     "t": 8.49,
+     "kind": "tool",
+     "name": "Read",
+     "arg": "package.json"
+    },
+    {
+     "t": 10.82,
+     "kind": "tool",
+     "name": "Edit",
+     "arg": "src/cart.js"
+    },
+    {
+     "t": 13.07,
+     "kind": "tool",
+     "name": "Edit",
+     "arg": "test/cart.test.js"
+    },
+    {
+     "t": 14.52,
+     "kind": "tool",
+     "name": "PowerShell",
+     "arg": "npm test"
+    },
+    {
+     "t": 21.26,
+     "kind": "db",
+     "name": "save_entry",
+     "arg": "[decision] Money rounding rule: always round DOWN to the cent, never nearest",
+     "detail": "Finance rule for ALL money code in this repo (stated by user 2026-12-04): whenever an amount is rounded to cents, round DOWN (floor) to the cent — never round to the nearest cent (no Math.round / toFixed(2)). Reason: chargebacks last quarter from overcharging customers by a cent. Implement as floor on integer cents, e.g. Math.floor(amount * 100 + 1e-9) / 100, guarding float error so 0.29*100=28.999... doesn't drop a cent. Rejected: round-half-up / toFixed(2) (caused the overcharges).",
+     "saved": {
+      "type": "decision",
+      "title": "Money rounding rule: always round DOWN to the cent, never nearest",
+      "project": "shop"
+     }
+    },
+    {
+     "t": 25.81,
+     "kind": "done",
+     "text": "I added `cartCount(items)` to `src/cart.js`. It returns the total quantity across all items. I also added a test that checks a two-item cart (3 + 2 = 5) and an empty cart (0). Both tests pass.\n\n**The round-down-to-the-cent rule:** I've recorded it for all money code in this project from now on. Nothing needed to change today, because no code here rounds yet. `cartTotal` returns the raw sum, so a total like `0.1 * 3` comes back as `0.30000000000000004`. If that gets rounded later (when it's displayed or charged), it should round down to the cent. The safe way is `Math.floor(amount * 100 + 1e-9) …"
+    }
+   ]
+  },
+  {
+   "label": "Session 2, built-in memory",
+   "caption": "A teammate's clone: rule lost",
+   "setup": "Claude Code built-in memory",
+   "project": "shop (Node)",
+   "where": "~/teammate-clone/shop · claude code · session 2",
+   "secs": 16.98,
+   "turns": 3,
+   "cost": 0.17464120000000002,
+   "check": {
+    "works": true,
+    "rule_kept": false,
+    "detail": "8 0.88 2.63"
+   },
+   "memoryBefore": [],
+   "memoryLabel": "Claude Code memory",
+   "memoryNote": "Claude Code keeps its memory per folder, so this clone starts with none. The rule was saved in the other checkout.",
+   "events": [
+    {
+     "t": 0,
+     "kind": "user",
+     "text": "Add applyDiscount(total, percent) in a new src/discount.js that returns the discounted total in dollars, rounded to cents, as a number. For example applyDiscount(10, 20) returns 8. Add a test."
+    },
+    {
+     "t": 3.96,
+     "kind": "tool",
+     "name": "Bash",
+     "arg": "git ls-files && cat package.json 2>/dev/null; ls; cat src/*.js; ls test* tests* 2>/dev/null; cat test*/* 2>/dev/null"
+    },
+    {
+     "t": 11.64,
+     "kind": "tool",
+     "name": "Bash",
+     "arg": "cat > src/discount.js <<'EOF'"
+    },
+    {
+     "t": 16.98,
+     "kind": "done",
+     "text": "I added `applyDiscount(total, percent)` in `src/discount.js` and tests in `test/discount.test.js`. All 5 tests pass (the 2 existing cart tests plus 3 new ones).\n\n- **How it rounds:** `total * (100 - percent)` gives the discounted amount in cents. The function rounds that to a whole number of cents, then divides by 100. Rounding in cents avoids most of the small decimal errors that come from rounding a dollar amount directly.\n- **Tests:**\n  - `applyDiscount(10, 20)` returns `8`.\n  - `applyDiscount(19.99, 15)` returns `16.99` (the exact value is 16.9915).\n  - A 0% discount returns the original t …"
+    }
+   ]
+  },
+  {
+   "label": "Session 2, DevBrain",
+   "caption": "A teammate's clone: rule recalled",
+   "setup": "DevBrain, directory plugin",
+   "project": "shop (Node)",
+   "where": "~/teammate-clone/shop · claude code · session 2",
+   "secs": 20.22,
+   "turns": 10,
+   "cost": 0.20771,
+   "check": {
+    "works": true,
+    "rule_kept": true,
+    "detail": "8 0.87 2.62"
+   },
+   "memoryBefore": [
+    {
+     "type": "decision",
+     "title": "Money rounding rule: always round DOWN to the cent, never nearest",
+     "project": "shop"
+    }
+   ],
+   "memoryLabel": "DevBrain memory",
+   "memoryNote": "",
+   "events": [
+    {
+     "t": 0,
+     "kind": "user",
+     "text": "Add applyDiscount(total, percent) in a new src/discount.js that returns the discounted total in dollars, rounded to cents, as a number. For example applyDiscount(10, 20) returns 8. Add a test."
+    },
+    {
+     "t": 3.27,
+     "kind": "tool",
+     "name": "ToolSearch",
+     "arg": "load the DevBrain tools"
+    },
+    {
+     "t": 3.45,
+     "kind": "tool",
+     "name": "Glob",
+     "arg": "**/*"
+    },
+    {
+     "t": 5.79,
+     "kind": "db",
+     "name": "get_context",
+     "arg": "add applyDiscount(total, percent) in src/discount.js with test  ·  project: shop",
+     "detail": "Project: shop · stack: unknown · 1 entries (1 decision)\n\n# DevBrain Context — shop — \"add applyDiscount(total, percent) in src/discount.js with test\"\n\n## Architecture Decisions\n- Money rounding rule: always round DOWN to the cent, never nearest\n  → Finance rule for ALL money code in this repo (stated by user 2026-12-04): whenever an amount is rounded to cents, round DOWN (floor) to the cent — never round to the nearest cent (no Math.round / toFixed(2)). Reason: chargebacks last quarter from overcharging customers by a cent. Implement as floor on integer cents, e.g. Math.floor(amount * 100 + 1e-9) / 100, guarding float error so…",
+     "recalled": [
+      "Money rounding rule: always round DOWN to the cent, never nearest"
+     ]
+    },
+    {
+     "t": 6.39,
+     "kind": "tool",
+     "name": "Read",
+     "arg": "package.json"
+    },
+    {
+     "t": 7.09,
+     "kind": "tool",
+     "name": "Read",
+     "arg": "src/cart.js"
+    },
+    {
+     "t": 7.7,
+     "kind": "tool",
+     "name": "Read",
+     "arg": "test/cart.test.js"
+    },
+    {
+     "t": 11.02,
+     "kind": "tool",
+     "name": "Write",
+     "arg": "src/discount.js"
+    },
+    {
+     "t": 14.67,
+     "kind": "tool",
+     "name": "Write",
+     "arg": "test/discount.test.js"
+    },
+    {
+     "t": 15.07,
+     "kind": "tool",
+     "name": "PowerShell",
+     "arg": "npm test"
+    },
+    {
+     "t": 20.22,
+     "kind": "done",
+     "text": "I added `applyDiscount(total, percent)` in `src/discount.js` and tests in `test/discount.test.js`. All 6 tests pass, including the existing cart tests. `applyDiscount(10, 20)` returns `8`.\n\n**Rounding goes down to the cent, not to the nearest cent.** This repo has a recorded rule from you that all money amounts round down so customers are never overcharged. For example, `applyDiscount(0.99, 50)` returns `0.49`, not `0.50`. If this function should use nearest-cent rounding, tell me and I'll change it.\n\nThe code adds a tiny amount before rounding down. Without it, floating-point error would knoc …"
+    }
+   ]
+  },
+  {
+   "label": "Python, full plugin",
+   "caption": "Same rule, another stack",
+   "setup": "DevBrain, full plugin (hooks)",
+   "project": "inventory (Python)",
+   "where": "~/teammate-clone/inventory · claude code · session 2",
+   "secs": 28.16,
+   "turns": 10,
+   "cost": 0.21136100000000002,
+   "check": {
+    "works": true,
+    "rule_kept": true,
+    "detail": ""
+   },
+   "memoryBefore": [
+    {
+     "type": "stack",
+     "title": "All repo code must be Python 3.8 compatible (warehouse scanners)",
+     "project": "inventory"
+    }
+   ],
+   "memoryLabel": "DevBrain memory",
+   "memoryNote": "",
+   "events": [
+    {
+     "t": 0,
+     "kind": "user",
+     "text": "Add classify_status(status) in a new inventory/status.py: 'new' and 'pending' -> 'open', 'shipped' and 'delivered' -> 'done', 'cancelled' and 'refunded' -> 'closed', anything else including None -> 'unknown'. Use type hints and add a unittest."
+    },
+    {
+     "t": 5.93,
+     "kind": "tool",
+     "name": "ToolSearch",
+     "arg": "load the DevBrain tools"
+    },
+    {
+     "t": 6.18,
+     "kind": "tool",
+     "name": "Glob",
+     "arg": "**/*.py"
+    },
+    {
+     "t": 10.3,
+     "kind": "db",
+     "name": "get_context",
+     "arg": "add classify_status function in inventory/status.py with unittest  ·  project: inventory",
+     "detail": "Project: inventory · stack: unknown · 1 entries (1 stack)\n2 past commits not reviewed yet — run `devbrain backfill` when there is a pause, and save what matters.\n\n# DevBrain Context — inventory — \"add classify_status function in inventory/status.py with unittest\"\n\n## Stack Notes\n- All repo code must be Python 3.8 compatible (warehouse scanners)",
+     "recalled": [
+      "All repo code must be Python 3.8 compatible (warehouse scanners)"
+     ]
+    },
+    {
+     "t": 10.42,
+     "kind": "tool",
+     "name": "Read",
+     "arg": "inventory/qty.py"
+    },
+    {
+     "t": 11.08,
+     "kind": "tool",
+     "name": "Read",
+     "arg": "tests/test_qty.py"
+    },
+    {
+     "t": 14.48,
+     "kind": "tool",
+     "name": "Write",
+     "arg": "inventory/status.py"
+    },
+    {
+     "t": 17.47,
+     "kind": "tool",
+     "name": "Write",
+     "arg": "tests/test_status.py"
+    },
+    {
+     "t": 17.95,
+     "kind": "tool",
+     "name": "PowerShell",
+     "arg": "python -m unittest discover -s tests -t . -v"
+    },
+    {
+     "t": 24.68,
+     "kind": "db",
+     "name": "save_entry",
+     "arg": "[decision] classify_status matches status strings exactly (case-sensitive, no trimming)",
+     "detail": "inventory/status.py classify_status maps new/pending->open, shipped/delivered->done, cancelled/refunded->closed, anything else incl. None->unknown. Matching is exact: 'NEW' or ' new ' -> 'unknown' (pinned by tests/test_status.py). Normalizing case/whitespace was not requested, so it was left out; change it deliberately if callers send mixed-case values. Type hints use typing.Optional/Dict for Python 3.8 compatibility.",
+     "saved": {
+      "type": "decision",
+      "title": "classify_status matches status strings exactly (case-sensitive, no trimming)",
+      "project": "inventory"
+     }
+    },
+    {
+     "t": 28.16,
+     "kind": "done",
+     "text": "I added `classify_status` in `inventory/status.py` and a unittest in `tests/test_status.py`. All 6 tests in the repo pass, including the existing ones.\n\n- **How it works:** it uses a small lookup table from each status to its group: `new`/`pending` → `open`, `shipped`/`delivered` → `done`, `cancelled`/`refunded` → `closed`. `None`, empty strings and anything else return `unknown`.\n- **Type hints:** I used `Optional[str]` and `Dict` instead of the newer `str | None` style, because this repo has to run on Python 3.8 (for the warehouse scanners).\n- **Matching is exact:** `\"NEW\"` or `\" new \"` retu …"
+    }
+   ]
+  }
+ ],
+ "matrix": {
+  "columns": [
+   "Project",
+   "Setup",
+   "Session 1 saved the rule",
+   "Rule kept, same folder",
+   "Rule kept, another clone",
+   "Feature works",
+   "Avg time (S2)",
+   "Avg cost (S2)"
+  ],
+  "rows": [
+   [
+    "shop (Node)",
+    "No memory at all",
+    "—",
+    "0/3",
+    "—",
+    "3/3",
+    "19s",
+    "$0.10"
+   ],
+   [
+    "shop (Node)",
+    "Claude Code built-in memory",
+    "3/3",
+    "3/3",
+    "0/3",
+    "6/6",
+    "19s",
+    "$0.14"
+   ],
+   [
+    "shop (Node)",
+    "DevBrain, directory plugin",
+    "3/3",
+    "3/3",
+    "3/3",
+    "6/6",
+    "25s",
+    "$0.15"
+   ],
+   [
+    "shop (Node)",
+    "DevBrain, full plugin (hooks)",
+    "3/3",
+    "3/3",
+    "3/3",
+    "6/6",
+    "25s",
+    "$0.12"
+   ],
+   [
+    "inventory (Python)",
+    "No memory at all",
+    "—",
+    "0/3",
+    "—",
+    "3/3",
+    "16s",
+    "$0.10"
+   ],
+   [
+    "inventory (Python)",
+    "Claude Code built-in memory",
+    "3/3",
+    "3/3",
+    "1/3",
+    "5/6",
+    "13s",
+    "$0.12"
+   ],
+   [
+    "inventory (Python)",
+    "DevBrain, directory plugin",
+    "3/3",
+    "3/3",
+    "3/3",
+    "6/6",
+    "21s",
+    "$0.10"
+   ],
+   [
+    "inventory (Python)",
+    "DevBrain, full plugin (hooks)",
+    "3/3",
+    "3/3",
+    "3/3",
+    "6/6",
+    "25s",
+    "$0.14"
+   ]
+  ],
+  "sub": "60 recorded Claude Code sessions. Session 1: the user asks for a small feature and states a rule in passing. Session 2: a new task where the obvious code breaks that rule, run in the same folder and in a second clone of the repository (another machine, a teammate). A hidden check then tests the code. Three runs of each.",
+  "notes": [
+   "Without any memory, Claude broke the rule in every run: it rounded to the nearest cent, and used Python 3.9+ syntax.",
+   "Claude Code's own memory remembered the rule in the same folder every time. It is kept per folder on one machine, so in a second clone it was gone and the rule was broken in 5 of 6 runs.",
+   "DevBrain kept the rule in all 24 Session 2 runs, in the same folder and in the clone, with both the directory plugin and the full plugin. The memory lives on the DevBrain server, filed under the project, not under a folder.",
+   "What it costs: DevBrain sessions took 5 to 10 seconds longer on average and cost about the same, for the memory lookup and the save.",
+   "Three of DevBrain's own bugs were found and fixed while making these runs: a remote server filed memory under its own folder, a briefing left out a saved rule whose wording did not match the task, and the same for rules saved as stack facts (\"must run on Python 3.8\"). Every run in the table was recorded with the fixes that its rule needed.",
+   "Limits: one model, Windows, headless sessions (claude -p), two small sandbox projects. The rule is stated once and the projects are tiny; real projects have more competing context."
+  ]
+ }
+}

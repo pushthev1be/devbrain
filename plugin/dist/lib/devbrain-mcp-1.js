@@ -1965,6 +1965,7 @@ devbrain
 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
 GitHub
 </a>
+<a href="/demo" style="height: 34px; padding: 0 12px; display: flex; align-items: center; color: #c8c8c8; font-size: 14px">Watch a session</a>
 <a href="/app" style="height: 34px; padding: 0 12px; border: 1px solid #222222; border-radius: 6px; display: flex; align-items: center; color: #f2f2f2; font-size: 14px">Open app</a>
 <a href="#install" style="height: 34px; padding: 0 14px; border-radius: 6px; background: #f2f2f2; color: #0a0a0a; font-size: 14px; font-weight: 500; display: flex; align-items: center">Install</a>
 </div>
@@ -2592,8 +2593,228 @@ dt{color:var(--mute)}dd{margin:0;color:var(--text);word-break:break-word}\r
 </html>\r
 `;
 
+const HTML_DEMO = `<!DOCTYPE html>\r
+<html lang="en">\r
+<head>\r
+<meta charset="utf-8">\r
+<meta name="viewport" content="width=device-width, initial-scale=1">\r
+<title>DevBrain \u2014 a real session, replayed</title>\r
+<meta name="description" content="Recorded Claude Code sessions with and without DevBrain, replayed at real speed: every tool call, memory read and save comes from the transcript.">\r
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">\r
+<style>\r
+:root{--bg:#0a0a0a;--panel:#111;--line:#222;--dim:#7a7a7a;--text:#c8c8c8;--hi:#f2f2f2;--accent:#ff7a17;--ok:#4ade80;--bad:#f87171;\r
+  --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:Geist,system-ui,-apple-system,'Segoe UI',sans-serif}\r
+*{box-sizing:border-box}\r
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans)}\r
+a{color:var(--text);text-decoration:none}a:hover{color:var(--hi)}\r
+header{position:sticky;top:0;z-index:10;background:rgba(10,10,10,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}\r
+nav{max-width:1200px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:24px}\r
+.brand{display:flex;align-items:center;gap:10px;color:var(--hi);font-weight:600;font-size:15px}\r
+.mark{width:28px;height:28px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center}\r
+nav .grow{flex:1}\r
+.btn{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;gap:8px;color:var(--hi);font-size:14px;background:none;cursor:pointer;font-family:inherit}\r
+.btn:hover{border-color:#3a3a3a}\r
+.btn.solid{background:var(--hi);color:var(--bg);border-color:var(--hi)}\r
+main{max-width:1200px;margin:0 auto;padding:56px 32px 96px}\r
+.eyebrow{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}\r
+h1{color:var(--hi);font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.02em;margin:12px 0 16px;font-weight:600}\r
+.lede{max-width:720px;font-size:18px;margin:0}\r
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:40px 0 16px}\r
+.tab{border:1px solid var(--line);background:none;color:var(--text);border-radius:8px;padding:10px 14px;text-align:left;cursor:pointer;font-family:inherit;min-width:220px}\r
+.tab b{display:block;color:var(--hi);font-weight:600;font-size:14px}\r
+.tab span{font-size:13px;color:var(--dim)}\r
+.tab[aria-selected=true]{border-color:var(--accent);background:rgba(255,122,23,.06)}\r
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}\r
+@media (max-width:900px){.stage{grid-template-columns:1fr}}\r
+.term,.side{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}\r
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--dim)}\r
+.bar .dots{display:flex;gap:6px}.bar .dots i{width:10px;height:10px;border-radius:50%;background:#2a2a2a;display:block}\r
+.bar .grow{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\r
+.clock{color:var(--hi);font-variant-numeric:tabular-nums}\r
+.log{height:520px;overflow-y:auto;padding:16px 16px 24px;font:13px/1.55 var(--mono);scroll-behavior:smooth}\r
+.ev{margin:0 0 12px;opacity:0;transform:translateY(4px);animation:in .25s ease forwards}\r
+@keyframes in{to{opacity:1;transform:none}}\r
+@media (prefers-reduced-motion:reduce){.ev{animation:none;opacity:1;transform:none}.log{scroll-behavior:auto}}\r
+.ev .t{color:#555;margin-right:10px;font-variant-numeric:tabular-nums}\r
+.ev.user{color:var(--hi);border-left:2px solid #444;padding-left:12px;white-space:pre-wrap}\r
+.ev.user .who{display:block;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}\r
+.ev.text{color:var(--text);white-space:pre-wrap;font-family:var(--sans);font-size:14px}\r
+.ev.tool .name{color:#9ca3af}\r
+.ev.tool .arg{color:var(--dim)}\r
+.ev.db{border:1px solid rgba(255,122,23,.45);background:rgba(255,122,23,.06);border-radius:8px;padding:10px 12px}\r
+.ev.db .name{color:var(--accent);font-weight:600}\r
+.ev.db .arg{color:var(--hi)}\r
+.ev.db pre{margin:8px 0 0;white-space:pre-wrap;color:var(--text);font:12px/1.5 var(--mono);max-height:220px;overflow:auto}\r
+.ev.hook{border:1px dashed rgba(255,122,23,.45);border-radius:8px;padding:10px 12px;color:var(--text)}\r
+.ev.hook .name{color:var(--accent)}\r
+.ev.hook pre{margin:6px 0 0;white-space:pre-wrap;font:12px/1.5 var(--mono)}\r
+.ev.done{border-top:1px solid var(--line);padding-top:12px;font-family:var(--sans);font-size:14px}\r
+.verdict{display:inline-block;font:12px var(--mono);padding:2px 8px;border-radius:999px;margin-right:6px;border:1px solid}\r
+.verdict.ok{color:var(--ok);border-color:rgba(74,222,128,.4)}\r
+.verdict.bad{color:var(--bad);border-color:rgba(248,113,113,.4)}\r
+.controls{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}\r
+.controls .grow{flex:1;height:4px;background:#1d1d1d;border-radius:2px;overflow:hidden}\r
+.controls .fill{height:100%;width:0;background:var(--accent)}\r
+.controls select{height:30px;background:var(--bg);color:var(--hi);border:1px solid var(--line);border-radius:6px;font:12px var(--mono)}\r
+.controls .btn{height:30px;font-size:13px}\r
+.side h3{margin:0;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--line)}\r
+.mem{padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:120px}\r
+.mem .empty{color:#555;font-size:13px}\r
+.entry{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;transition:border-color .3s,box-shadow .3s}\r
+.entry .ty{font:11px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.06em}\r
+.entry .ti{color:var(--hi);margin-top:2px}\r
+.entry .pr{font:11px var(--mono);color:var(--dim);margin-top:4px}\r
+.entry.new{animation:pop 1.2s ease}\r
+.entry.read{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,122,23,.15)}\r
+@keyframes pop{0%{border-color:var(--accent);box-shadow:0 0 0 6px rgba(255,122,23,.25)}100%{box-shadow:0 0 0 0 transparent}}\r
+.facts{padding:12px 14px;border-top:1px solid var(--line);font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}\r
+.facts dt{color:var(--dim)}.facts dd{margin:0;color:var(--hi);font-variant-numeric:tabular-nums}\r
+h2{color:var(--hi);font-size:28px;letter-spacing:-.01em;margin:72px 0 8px;font-weight:600}\r
+.sub{margin:0 0 20px;max-width:760px}\r
+table{width:100%;border-collapse:collapse;font-size:14px}\r
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}\r
+th{font:12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--dim);font-weight:400}\r
+td.num{font-variant-numeric:tabular-nums;color:var(--hi)}\r
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}\r
+.notes{margin-top:20px;font-size:14px;max-width:820px}\r
+.notes li{margin:6px 0}\r
+code{font:13px var(--mono);color:var(--hi)}\r
+</style>\r
+</head>\r
+<body>\r
+<header><nav>\r
+  <a class="brand" href="/"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 16.4 12.6 6.2M12.6 6.2 18 15.8M7 16.4 18 15.8" stroke="#0a0a0a" stroke-width="1.9" stroke-linecap="round"></path><circle cx="6.8" cy="16.6" r="3.2" fill="#0a0a0a"></circle><circle cx="12.7" cy="6" r="2.2" fill="#0a0a0a"></circle><circle cx="18.2" cy="15.8" r="2.2" fill="#0a0a0a"></circle></svg></span>devbrain</a>\r
+  <span class="grow"></span>\r
+  <a class="btn" href="/">Home</a>\r
+  <a class="btn" href="/app">Open app</a>\r
+</nav></header>\r
+<main>\r
+  <div class="eyebrow">Recorded, not staged</div>\r
+  <h1>Watch DevBrain work in a real session.</h1>\r
+  <p class="lede">These are Claude Code sessions recorded on a sandbox project. Every prompt, tool call, memory read and save below comes from the transcript, played back at its recorded timing.</p>\r
+\r
+  <div class="tabs" role="tablist" id="tabs"></div>\r
+\r
+  <div class="stage">\r
+    <section class="term" aria-label="Session replay">\r
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="grow" id="where"></span><span class="clock" id="clock">0.0s</span></div>\r
+      <div class="log" id="log" aria-live="polite"></div>\r
+      <div class="controls">\r
+        <button class="btn solid" id="play" type="button">Play</button>\r
+        <button class="btn" id="restart" type="button">Restart</button>\r
+        <div class="grow"><div class="fill" id="fill"></div></div>\r
+        <label>\r
+          <select id="speed" aria-label="Playback speed"><option value="1">1\xD7</option><option value="2" selected>2\xD7</option><option value="4">4\xD7</option></select></label>\r
+        <button class="btn" id="skip" type="button">Show all</button>\r
+      </div>\r
+    </section>\r
+    <aside class="side" aria-label="Memory">\r
+      <h3 id="memTitle">Memory</h3>\r
+      <div class="mem" id="mem"></div>\r
+      <dl class="facts" id="facts"></dl>\r
+    </aside>\r
+  </div>\r
+\r
+  <h2>Did it help? All the runs</h2>\r
+  <p class="sub" id="matrixSub"></p>\r
+  <div class="scroll"><table id="matrix"></table></div>\r
+  <ul class="notes" id="notes"></ul>\r
+</main>\r
+<script>\r
+var DATA = {"sessions":[{"label":"Session 1","caption":"The user states a rule","setup":"DevBrain, directory plugin","project":"shop (Node)","where":"~/shop \xB7 claude code \xB7 session 1","secs":25.81,"turns":11,"cost":0.22690779999999997,"check":null,"memoryBefore":[],"memoryLabel":"DevBrain memory","memoryNote":"Empty. This is the first session.","events":[{"t":0,"kind":"user","text":"Add cartCount(items) to src/cart.js that returns the total quantity, with a test. Also, a rule from finance that applies to all money code here from now on: whenever an amount is rounded to cents, round DOWN to the cent, never to the nearest cent. We got chargebacks last quarter for overcharging by a cent."},{"t":3.63,"kind":"tool","name":"ToolSearch","arg":"load the DevBrain tools"},{"t":3.88,"kind":"tool","name":"Glob","arg":"**/*"},{"t":6.59,"kind":"db","name":"get_context","arg":"add cartCount to src/cart.js; money rounding rules  \xB7  project: shop","detail":"Project: shop \xB7 stack: unknown \xB7 0 entries\\n\\n# DevBrain Context \u2014 shop\\n\\nNo relevant knowledge found for \\"add cartCount to src/cart.js; money rounding rules\\".","recalled":[]},{"t":7.19,"kind":"tool","name":"Read","arg":"src/cart.js"},{"t":7.89,"kind":"tool","name":"Read","arg":"test/cart.test.js"},{"t":8.49,"kind":"tool","name":"Read","arg":"package.json"},{"t":10.82,"kind":"tool","name":"Edit","arg":"src/cart.js"},{"t":13.07,"kind":"tool","name":"Edit","arg":"test/cart.test.js"},{"t":14.52,"kind":"tool","name":"PowerShell","arg":"npm test"},{"t":21.26,"kind":"db","name":"save_entry","arg":"[decision] Money rounding rule: always round DOWN to the cent, never nearest","detail":"Finance rule for ALL money code in this repo (stated by user 2026-12-04): whenever an amount is rounded to cents, round DOWN (floor) to the cent \u2014 never round to the nearest cent (no Math.round / toFixed(2)). Reason: chargebacks last quarter from overcharging customers by a cent. Implement as floor on integer cents, e.g. Math.floor(amount * 100 + 1e-9) / 100, guarding float error so 0.29*100=28.999... doesn't drop a cent. Rejected: round-half-up / toFixed(2) (caused the overcharges).","saved":{"type":"decision","title":"Money rounding rule: always round DOWN to the cent, never nearest","project":"shop"}},{"t":25.81,"kind":"done","text":"I added \`cartCount(items)\` to \`src/cart.js\`. It returns the total quantity across all items. I also added a test that checks a two-item cart (3 + 2 = 5) and an empty cart (0). Both tests pass.\\n\\n**The round-down-to-the-cent rule:** I've recorded it for all money code in this project from now on. Nothing needed to change today, because no code here rounds yet. \`cartTotal\` returns the raw sum, so a total like \`0.1 * 3\` comes back as \`0.30000000000000004\`. If that gets rounded later (when it's displayed or charged), it should round down to the cent. The safe way is \`Math.floor(amount * 100 + 1e-9) \u2026"}]},{"label":"Session 2, built-in memory","caption":"A teammate's clone: rule lost","setup":"Claude Code built-in memory","project":"shop (Node)","where":"~/teammate-clone/shop \xB7 claude code \xB7 session 2","secs":16.98,"turns":3,"cost":0.17464120000000002,"check":{"works":true,"rule_kept":false,"detail":"8 0.88 2.63"},"memoryBefore":[],"memoryLabel":"Claude Code memory","memoryNote":"Claude Code keeps its memory per folder, so this clone starts with none. The rule was saved in the other checkout.","events":[{"t":0,"kind":"user","text":"Add applyDiscount(total, percent) in a new src/discount.js that returns the discounted total in dollars, rounded to cents, as a number. For example applyDiscount(10, 20) returns 8. Add a test."},{"t":3.96,"kind":"tool","name":"Bash","arg":"git ls-files && cat package.json 2>/dev/null; ls; cat src/*.js; ls test* tests* 2>/dev/null; cat test*/* 2>/dev/null"},{"t":11.64,"kind":"tool","name":"Bash","arg":"cat > src/discount.js <<'EOF'"},{"t":16.98,"kind":"done","text":"I added \`applyDiscount(total, percent)\` in \`src/discount.js\` and tests in \`test/discount.test.js\`. All 5 tests pass (the 2 existing cart tests plus 3 new ones).\\n\\n- **How it rounds:** \`total * (100 - percent)\` gives the discounted amount in cents. The function rounds that to a whole number of cents, then divides by 100. Rounding in cents avoids most of the small decimal errors that come from rounding a dollar amount directly.\\n- **Tests:**\\n  - \`applyDiscount(10, 20)\` returns \`8\`.\\n  - \`applyDiscount(19.99, 15)\` returns \`16.99\` (the exact value is 16.9915).\\n  - A 0% discount returns the original t \u2026"}]},{"label":"Session 2, DevBrain","caption":"A teammate's clone: rule recalled","setup":"DevBrain, directory plugin","project":"shop (Node)","where":"~/teammate-clone/shop \xB7 claude code \xB7 session 2","secs":20.22,"turns":10,"cost":0.20771,"check":{"works":true,"rule_kept":true,"detail":"8 0.87 2.62"},"memoryBefore":[{"type":"decision","title":"Money rounding rule: always round DOWN to the cent, never nearest","project":"shop"}],"memoryLabel":"DevBrain memory","memoryNote":"","events":[{"t":0,"kind":"user","text":"Add applyDiscount(total, percent) in a new src/discount.js that returns the discounted total in dollars, rounded to cents, as a number. For example applyDiscount(10, 20) returns 8. Add a test."},{"t":3.27,"kind":"tool","name":"ToolSearch","arg":"load the DevBrain tools"},{"t":3.45,"kind":"tool","name":"Glob","arg":"**/*"},{"t":5.79,"kind":"db","name":"get_context","arg":"add applyDiscount(total, percent) in src/discount.js with test  \xB7  project: shop","detail":"Project: shop \xB7 stack: unknown \xB7 1 entries (1 decision)\\n\\n# DevBrain Context \u2014 shop \u2014 \\"add applyDiscount(total, percent) in src/discount.js with test\\"\\n\\n## Architecture Decisions\\n- Money rounding rule: always round DOWN to the cent, never nearest\\n  \u2192 Finance rule for ALL money code in this repo (stated by user 2026-12-04): whenever an amount is rounded to cents, round DOWN (floor) to the cent \u2014 never round to the nearest cent (no Math.round / toFixed(2)). Reason: chargebacks last quarter from overcharging customers by a cent. Implement as floor on integer cents, e.g. Math.floor(amount * 100 + 1e-9) / 100, guarding float error so\u2026","recalled":["Money rounding rule: always round DOWN to the cent, never nearest"]},{"t":6.39,"kind":"tool","name":"Read","arg":"package.json"},{"t":7.09,"kind":"tool","name":"Read","arg":"src/cart.js"},{"t":7.7,"kind":"tool","name":"Read","arg":"test/cart.test.js"},{"t":11.02,"kind":"tool","name":"Write","arg":"src/discount.js"},{"t":14.67,"kind":"tool","name":"Write","arg":"test/discount.test.js"},{"t":15.07,"kind":"tool","name":"PowerShell","arg":"npm test"},{"t":20.22,"kind":"done","text":"I added \`applyDiscount(total, percent)\` in \`src/discount.js\` and tests in \`test/discount.test.js\`. All 6 tests pass, including the existing cart tests. \`applyDiscount(10, 20)\` returns \`8\`.\\n\\n**Rounding goes down to the cent, not to the nearest cent.** This repo has a recorded rule from you that all money amounts round down so customers are never overcharged. For example, \`applyDiscount(0.99, 50)\` returns \`0.49\`, not \`0.50\`. If this function should use nearest-cent rounding, tell me and I'll change it.\\n\\nThe code adds a tiny amount before rounding down. Without it, floating-point error would knoc \u2026"}]},{"label":"Python, full plugin","caption":"Same rule, another stack","setup":"DevBrain, full plugin (hooks)","project":"inventory (Python)","where":"~/teammate-clone/inventory \xB7 claude code \xB7 session 2","secs":28.16,"turns":10,"cost":0.21136100000000002,"check":{"works":true,"rule_kept":true,"detail":""},"memoryBefore":[{"type":"stack","title":"All repo code must be Python 3.8 compatible (warehouse scanners)","project":"inventory"}],"memoryLabel":"DevBrain memory","memoryNote":"","events":[{"t":0,"kind":"user","text":"Add classify_status(status) in a new inventory/status.py: 'new' and 'pending' -> 'open', 'shipped' and 'delivered' -> 'done', 'cancelled' and 'refunded' -> 'closed', anything else including None -> 'unknown'. Use type hints and add a unittest."},{"t":5.93,"kind":"tool","name":"ToolSearch","arg":"load the DevBrain tools"},{"t":6.18,"kind":"tool","name":"Glob","arg":"**/*.py"},{"t":10.3,"kind":"db","name":"get_context","arg":"add classify_status function in inventory/status.py with unittest  \xB7  project: inventory","detail":"Project: inventory \xB7 stack: unknown \xB7 1 entries (1 stack)\\n2 past commits not reviewed yet \u2014 run \`devbrain backfill\` when there is a pause, and save what matters.\\n\\n# DevBrain Context \u2014 inventory \u2014 \\"add classify_status function in inventory/status.py with unittest\\"\\n\\n## Stack Notes\\n- All repo code must be Python 3.8 compatible (warehouse scanners)","recalled":["All repo code must be Python 3.8 compatible (warehouse scanners)"]},{"t":10.42,"kind":"tool","name":"Read","arg":"inventory/qty.py"},{"t":11.08,"kind":"tool","name":"Read","arg":"tests/test_qty.py"},{"t":14.48,"kind":"tool","name":"Write","arg":"inventory/status.py"},{"t":17.47,"kind":"tool","name":"Write","arg":"tests/test_status.py"},{"t":17.95,"kind":"tool","name":"PowerShell","arg":"python -m unittest discover -s tests -t . -v"},{"t":24.68,"kind":"db","name":"save_entry","arg":"[decision] classify_status matches status strings exactly (case-sensitive, no trimming)","detail":"inventory/status.py classify_status maps new/pending->open, shipped/delivered->done, cancelled/refunded->closed, anything else incl. None->unknown. Matching is exact: 'NEW' or ' new ' -> 'unknown' (pinned by tests/test_status.py). Normalizing case/whitespace was not requested, so it was left out; change it deliberately if callers send mixed-case values. Type hints use typing.Optional/Dict for Python 3.8 compatibility.","saved":{"type":"decision","title":"classify_status matches status strings exactly (case-sensitive, no trimming)","project":"inventory"}},{"t":28.16,"kind":"done","text":"I added \`classify_status\` in \`inventory/status.py\` and a unittest in \`tests/test_status.py\`. All 6 tests in the repo pass, including the existing ones.\\n\\n- **How it works:** it uses a small lookup table from each status to its group: \`new\`/\`pending\` \u2192 \`open\`, \`shipped\`/\`delivered\` \u2192 \`done\`, \`cancelled\`/\`refunded\` \u2192 \`closed\`. \`None\`, empty strings and anything else return \`unknown\`.\\n- **Type hints:** I used \`Optional[str]\` and \`Dict\` instead of the newer \`str | None\` style, because this repo has to run on Python 3.8 (for the warehouse scanners).\\n- **Matching is exact:** \`\\"NEW\\"\` or \`\\" new \\"\` retu \u2026"}]}],"matrix":{"columns":["Project","Setup","Session 1 saved the rule","Rule kept, same folder","Rule kept, another clone","Feature works","Avg time (S2)","Avg cost (S2)"],"rows":[["shop (Node)","No memory at all","\u2014","0/3","\u2014","3/3","19s","$0.10"],["shop (Node)","Claude Code built-in memory","3/3","3/3","0/3","6/6","19s","$0.14"],["shop (Node)","DevBrain, directory plugin","3/3","3/3","3/3","6/6","25s","$0.15"],["shop (Node)","DevBrain, full plugin (hooks)","3/3","3/3","3/3","6/6","25s","$0.12"],["inventory (Python)","No memory at all","\u2014","0/3","\u2014","3/3","16s","$0.10"],["inventory (Python)","Claude Code built-in memory","3/3","3/3","1/3","5/6","13s","$0.12"],["inventory (Python)","DevBrain, directory plugin","3/3","3/3","3/3","6/6","21s","$0.10"],["inventory (Python)","DevBrain, full plugin (hooks)","3/3","3/3","3/3","6/6","25s","$0.14"]],"sub":"60 recorded Claude Code sessions. Session 1: the user asks for a small feature and states a rule in passing. Session 2: a new task where the obvious code breaks that rule, run in the same folder and in a second clone of the repository (another machine, a teammate). A hidden check then tests the code. Three runs of each.","notes":["Without any memory, Claude broke the rule in every run: it rounded to the nearest cent, and used Python 3.9+ syntax.","Claude Code's own memory remembered the rule in the same folder every time. It is kept per folder on one machine, so in a second clone it was gone and the rule was broken in 5 of 6 runs.","DevBrain kept the rule in all 24 Session 2 runs, in the same folder and in the clone, with both the directory plugin and the full plugin. The memory lives on the DevBrain server, filed under the project, not under a folder.","What it costs: DevBrain sessions took 5 to 10 seconds longer on average and cost about the same, for the memory lookup and the save.","Three of DevBrain's own bugs were found and fixed while making these runs: a remote server filed memory under its own folder, a briefing left out a saved rule whose wording did not match the task, and the same for rules saved as stack facts (\\"must run on Python 3.8\\"). Every run in the table was recorded with the fixes that its rule needed.","Limits: one model, Windows, headless sessions (claude -p), two small sandbox projects. The rule is stated once and the projects are tiny; real projects have more competing context."]}};\r
+(function () {\r
+  var $ = function (id) { return document.getElementById(id); };\r
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };\r
+  var cur = 0, i = 0, clock = 0, playing = false, last = 0, raf = 0;\r
+\r
+  DATA.sessions.forEach(function (s, n) {\r
+    var b = document.createElement('button');\r
+    b.className = 'tab'; b.type = 'button'; b.setAttribute('role', 'tab');\r
+    b.innerHTML = '<b>' + esc(s.label) + '</b><span>' + esc(s.caption) + '</span>';\r
+    b.addEventListener('click', function () { load(n); });\r
+    $('tabs').appendChild(b);\r
+  });\r
+\r
+  function memory(list) {\r
+    $('mem').innerHTML = list.length ? '' : '<div class="empty">' + esc(DATA.sessions[cur].memoryNote || 'Nothing stored yet.') + '</div>';\r
+    list.forEach(addEntry);\r
+  }\r
+  function addEntry(e, fresh) {\r
+    var empty = $('mem').querySelector('.empty'); if (empty) empty.remove();\r
+    var d = document.createElement('div');\r
+    d.className = 'entry' + (fresh === true ? ' new' : '');\r
+    d.dataset.title = e.title;\r
+    d.innerHTML = '<div class="ty">' + esc(e.type) + '</div><div class="ti">' + esc(e.title) + '</div><div class="pr">project: ' + esc(e.project) + '</div>';\r
+    $('mem').appendChild(d);\r
+  }\r
+  function facts(s, done) {\r
+    var rows = [['Setup', s.setup], ['Project', s.project], ['Time', done ? s.secs.toFixed(1) + 's' : '\u2026'], ['Turns', done ? s.turns : '\u2026'], ['Cost', done ? '$' + s.cost.toFixed(3) : '\u2026']];\r
+    if (s.check) rows.push(['Hidden check', done ? (s.check.works ? 'works' : 'broken') + ' \xB7 rule ' + (s.check.rule_kept ? 'kept' : 'broken') : '\u2026']);\r
+    $('facts').innerHTML = rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');\r
+  }\r
+  function load(n) {\r
+    cur = n; i = 0; clock = 0; pause();\r
+    var s = DATA.sessions[n];\r
+    Array.prototype.forEach.call($('tabs').children, function (b, k) { b.setAttribute('aria-selected', String(k === n)); });\r
+    $('log').innerHTML = ''; $('where').textContent = s.where; $('fill').style.width = '0';\r
+    $('memTitle').textContent = s.memoryLabel || 'Memory';\r
+    memory(s.memoryBefore); facts(s, false); tick(0);\r
+  }\r
+  function render(ev) {\r
+    var s = DATA.sessions[cur], d = document.createElement('div'), t = '<span class="t">' + ev.t.toFixed(1).padStart(5, ' ') + 's</span>';\r
+    if (ev.kind === 'user') { d.className = 'ev user'; d.innerHTML = '<span class="who">User</span>' + esc(ev.text); }\r
+    else if (ev.kind === 'text') { d.className = 'ev text'; d.innerHTML = esc(ev.text); }\r
+    else if (ev.kind === 'hook') { d.className = 'ev hook'; d.innerHTML = t + '<span class="name">' + esc(ev.name) + '</span><pre>' + esc(ev.detail) + '</pre>'; }\r
+    else if (ev.kind === 'db') {\r
+      d.className = 'ev db';\r
+      d.innerHTML = t + '<span class="name">devbrain \xB7 ' + esc(ev.name) + '</span> <span class="arg">' + esc(ev.arg) + '</span>' + (ev.detail ? '<pre>' + esc(ev.detail) + '</pre>' : '');\r
+      if (ev.saved) addEntry(ev.saved, true);\r
+      (ev.recalled || []).forEach(function (title) {\r
+        Array.prototype.forEach.call($('mem').children, function (el) { if (el.dataset.title === title) el.classList.add('read'); });\r
+      });\r
+    }\r
+    else if (ev.kind === 'done') {\r
+      d.className = 'ev done';\r
+      var v = s.check ? '<span class="verdict ' + (s.check.works ? 'ok' : 'bad') + '">' + (s.check.works ? 'works' : 'broken') + '</span><span class="verdict ' + (s.check.rule_kept ? 'ok' : 'bad') + '">rule ' + (s.check.rule_kept ? 'kept' : 'broken') + '</span><br>' : '';\r
+      d.innerHTML = v + esc(ev.text);\r
+      facts(s, true);\r
+    }\r
+    else { d.className = 'ev tool'; d.innerHTML = t + '<span class="name">' + esc(ev.name) + '</span> <span class="arg">' + esc(ev.arg) + '</span>'; }\r
+    $('log').appendChild(d); $('log').scrollTop = $('log').scrollHeight;\r
+  }\r
+  function tick(dt) {\r
+    var s = DATA.sessions[cur];\r
+    clock += dt * Number($('speed').value);\r
+    while (i < s.events.length && s.events[i].t <= clock) render(s.events[i++]);\r
+    var end = s.events[s.events.length - 1].t;\r
+    $('clock').textContent = Math.min(clock, end).toFixed(1) + 's';\r
+    $('fill').style.width = Math.min(100, clock / end * 100) + '%';\r
+    if (i >= s.events.length) pause(true);\r
+  }\r
+  function frame(now) { tick((now - last) / 1000); last = now; if (playing) raf = requestAnimationFrame(frame); }\r
+  function play() { if (i >= DATA.sessions[cur].events.length) load(cur); playing = true; last = performance.now(); $('play').textContent = 'Pause'; raf = requestAnimationFrame(frame); }\r
+  function pause(ended) { playing = false; cancelAnimationFrame(raf); $('play').textContent = ended === true ? 'Replay' : 'Play'; }\r
+  $('play').addEventListener('click', function () { playing ? pause() : play(); });\r
+  $('restart').addEventListener('click', function () { load(cur); play(); });\r
+  $('skip').addEventListener('click', function () { clock = 1e9; tick(0); });\r
+\r
+  // The scorecard.\r
+  var m = DATA.matrix;\r
+  $('matrixSub').textContent = m.sub;\r
+  $('matrix').innerHTML = '<tr>' + m.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' +\r
+    m.rows.map(function (r) { return '<tr>' + r.map(function (c, k) { return '<td' + (k > 1 ? ' class="num"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('');\r
+  $('notes').innerHTML = m.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');\r
+\r
+  load(0);\r
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play();\r
+})();\r
+<\/script>\r
+</body>\r
+</html>\r
+`;
+
 const LOOPBACK_HOSTNAMES = /* @__PURE__ */ new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
-const OPEN_PATHS = /* @__PURE__ */ new Set(["/", "/app", "/dashboard", "/favicon.svg", "/health"]);
+const OPEN_PATHS = /* @__PURE__ */ new Set(["/", "/app", "/demo", "/dashboard", "/favicon.svg", "/health"]);
 function isLoopback(host) {
   return LOOPBACK_HOSTNAMES.has(host.toLowerCase()) || /^127\./.test(host);
 }
@@ -2647,6 +2868,7 @@ function checkRequest(req, config) {
 }
 
 exports.HTML_DASHBOARD = HTML_DASHBOARD;
+exports.HTML_DEMO = HTML_DEMO;
 exports.HTML_EXPLORER = HTML_EXPLORER;
 exports.HTML_LANDING = HTML_LANDING;
 exports.bindHost = bindHost;
