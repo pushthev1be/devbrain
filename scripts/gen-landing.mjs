@@ -13,7 +13,7 @@ body = body.replaceAll('{{accent}}', ACCENT);
 if (body.includes('{{')) throw new Error('unfilled template hole');
 // An "Open app" link next to Install in the header.
 body = body.replace('<a href="#install" style="height: 34px;',
-  '<a href="/demo" style="height: 34px; padding: 0 12px; display: flex; align-items: center; color: #c8c8c8; font-size: 14px">Watch a session</a>\n<a href="/app" style="height: 34px; padding: 0 12px; border: 1px solid #222222; border-radius: 6px; display: flex; align-items: center; color: #f2f2f2; font-size: 14px">Open app</a>\n<a href="#install" style="height: 34px;');
+  '<a href="/app" style="height: 34px; padding: 0 12px; border: 1px solid #222222; border-radius: 6px; display: flex; align-items: center; color: #f2f2f2; font-size: 14px">Open app</a>\n<a href="#install" style="height: 34px;');
 // The copy buttons copy the /plugin lines beside them: in their row (hero) or
 // the panel under them (install).
 const COPY_JS = String.raw`document.querySelectorAll('button').forEach(function (b) {

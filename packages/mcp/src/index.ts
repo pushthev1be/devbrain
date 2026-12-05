@@ -31,7 +31,6 @@ type RunAgent = typeof import('./agent').runAgent;
 import { HTML_DASHBOARD } from './dashboard';
 import { HTML_LANDING } from './landing';
 import { HTML_EXPLORER } from './explorer';
-import { HTML_DEMO } from './demo';
 import { logoSvg } from './brand';
 import { bindHost, checkRequest, isLoopback, startupRefusal } from './httpGuard';
 
@@ -636,9 +635,8 @@ const httpServer = createServer(async (req, res) => {
       // Pages. On a public deployment "/" is the product's landing page and the
       // app lives at /app; on localhost "/" stays the dashboard, which is where
       // /devbrain:dashboard sends people. The dashboard is at /dashboard on both.
-      if (req.method === 'GET' && (url === '/' || url === '/app' || url === '/demo' || url === '/dashboard')) {
+      if (req.method === 'GET' && (url === '/' || url === '/app' || url === '/dashboard')) {
         const page = url === '/app' ? HTML_EXPLORER
-          : url === '/demo' ? HTML_DEMO
           : url === '/dashboard' || isLoopback(HOST) ? HTML_DASHBOARD
           : HTML_LANDING;
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
