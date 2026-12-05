@@ -1,4 +1,4 @@
-<img src="assets/logo.svg" alt="" width="56" height="56">
+<img src="assets/logo.png" alt="" width="56" height="56">
 
 # DevBrain
 

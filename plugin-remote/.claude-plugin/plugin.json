@@ -9,7 +9,7 @@
   },
   "repository": "https://github.com/pushthev1be/Devbrain-memory-Claudeplugin",
   "homepage": "https://github.com/pushthev1be/Devbrain-memory-Claudeplugin#readme",
-  "icon": "./assets/logo.svg",
+  "icon": "./assets/logo.png",
   "privacyPolicyUrl": "https://github.com/pushthev1be/Devbrain-memory-Claudeplugin/blob/main/PRIVACY.md",
   "supportUrl": "https://github.com/pushthev1be/devbrain/issues",
   "license": "MIT",
