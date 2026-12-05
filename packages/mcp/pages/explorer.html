@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevBrain — memory explorer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0a0a0a;--panel:#111111;--line:#222222;--line2:#333333;--text:#c8c8c8;--hi:#f2f2f2;--dim:#8f8f8f;--mute:#8a8a8a;--accent:#ff7a17}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Geist,Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55}
+a{color:var(--text);text-decoration:none}a:hover{color:var(--hi)}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:'Geist Mono',ui-monospace,'Cascadia Code',Consolas,monospace}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr) 380px;height:100vh}
+aside.nav{border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:20px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;color:var(--hi);font-weight:600}
+.brand .mark{width:28px;height:28px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+.label{font-family:'Geist Mono',ui-monospace,'Cascadia Code',Consolas,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+select,input[type=search],input[type=password]{height:38px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--hi)}
+nav.views{display:flex;flex-direction:column;gap:2px}
+nav.views button,nav.views a{all:unset;cursor:pointer;height:36px;padding:0 10px;border-radius:6px;display:flex;align-items:center;gap:10px;color:var(--text);font-size:14px}
+nav.views button:hover,nav.views a:hover{background:var(--panel);color:var(--hi)}
+nav.views button[aria-current=page]{background:var(--panel);color:var(--hi);box-shadow:inset 2px 0 0 var(--accent)}
+nav.views button:focus-visible,nav.views a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status{margin-top:auto;border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px;font-family:'Geist Mono',ui-monospace,'Cascadia Code',Consolas,monospace;font-size:12px}
+.status .row{display:flex;justify-content:space-between;gap:8px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:99px;background:var(--mute);margin-right:6px}
+.dot.ok{background:#3ddc97}.dot.bad{background:#ff5d5d}
+main{overflow:auto;padding:28px 32px;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--hi)}
+.sub{color:var(--dim);font-size:14px}
+.searchbar{display:flex;gap:10px;flex-wrap:wrap}
+.searchbar input{flex:1 1 320px;height:44px;font-size:15px}
+.searchbar select{flex:0 0 160px;height:44px;width:auto}
+.btn{height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--hi);color:#0a0a0a;font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--hi);border:1px solid var(--line2)}
+.hint{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th{text-align:left;font-family:'Geist Mono',ui-monospace,'Cascadia Code',Consolas,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--panel);padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#0f0f0f}
+tbody tr[aria-selected=true] td{background:#141414}
+tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.t-title{color:var(--hi)}.t-body{color:var(--dim);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kind{font-family:'Geist Mono',ui-monospace,'Cascadia Code',Consolas,monospace;font-size:12px;color:var(--dim)}
+.match{font-family:'Geist Mono',ui-monospace,'Cascadia Code',Consolas,monospace;font-size:12px;color:var(--dim);white-space:nowrap}
+.match.strong{color:var(--accent)}
+.empty,.err{border:1px dashed var(--line2);border-radius:10px;padding:24px;color:var(--dim)}
+.err{border-color:#5a2a2a;color:#ffb3b3}
+aside.detail{border-left:1px solid var(--line);padding:24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+aside.detail h2{margin:0;font-size:18px;font-weight:600;color:var(--hi);letter-spacing:-.01em}
+.pre{white-space:pre-wrap;word-break:break-word;color:var(--text);font-size:14px}
+.code{font-family:'Geist Mono',ui-monospace,'Cascadia Code',Consolas,monospace;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;word-break:break-word;color:var(--hi)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{padding:2px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--dim);font-family:'Geist Mono',ui-monospace,'Cascadia Code',Consolas,monospace}
+dl{margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-family:'Geist Mono',ui-monospace,'Cascadia Code',Consolas,monospace;font-size:12px}
+dt{color:var(--mute)}dd{margin:0;color:var(--text);word-break:break-word}
+.login{max-width:440px;margin:12vh auto;padding:28px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:14px}
+.login h1{font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--panel)}
+.card .n{font-size:24px;color:var(--hi);font-weight:600}
+[hidden]{display:none!important}
+@media (max-width:1100px){.app{grid-template-columns:220px minmax(0,1fr)}aside.detail{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.app{height:auto}}
+@media (max-width:720px){.app{grid-template-columns:1fr}aside.nav{border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+
+<section class="login" id="login" hidden>
+<div class="brand"><span class="mark">__MARK__</span>devbrain</div>
+<h1>Sign in to this DevBrain</h1>
+<p class="sub">This server needs its token. It's kept in this tab only and sent to this server alone.</p>
+<label class="label" for="token-input">DevBrain token</label>
+<input type="password" id="token-input" autocomplete="off" spellcheck="false">
+<button class="btn" id="token-save" type="button">Open memory</button>
+<p class="err" id="login-err" hidden></p>
+</section>
+
+<div class="app" id="app" hidden>
+<aside class="nav">
+<a class="brand" href="/"><span class="mark">__MARK__</span>devbrain</a>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label class="label" for="project">Project</label>
+<select id="project"><option value="">All projects</option></select>
+</div>
+<nav class="views" aria-label="Views">
+<button type="button" data-view="recall" aria-current="page">Recall</button>
+<button type="button" data-view="all">All memories</button>
+<a href="/dashboard">Graph &amp; activity ↗</a>
+<button type="button" data-view="settings">Settings</button>
+</nav>
+<div class="status" aria-live="polite">
+<div class="row"><span>storage</span><span id="st-storage"><span class="dot"></span>…</span></div>
+<div class="row"><span>memories</span><span id="st-count">…</span></div>
+<div class="row"><span>projects</span><span id="st-projects">…</span></div>
+</div>
+</aside>
+
+<main>
+<section id="view-recall">
+<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px">
+<h1>Recall</h1>
+<span class="sub">Search the way your agent does: paste the exact error, or describe the problem.</span>
+</div>
+<form class="searchbar" id="search-form">
+<input type="search" id="q" placeholder="error TS2307: Cannot find module…" autocomplete="off" aria-label="Search memories">
+<select id="category" aria-label="Category">
+<option value="">All categories</option>
+<option>auth</option><option>database</option><option>deployment</option><option>build</option><option>config</option><option>network</option><option>performance</option><option>ui</option><option>data</option><option>testing</option><option>security</option><option>other</option>
+</select>
+<button class="btn" type="submit">Search</button>
+</form>
+<p class="hint" style="margin:8px 0 16px">Same search the agent's <span class="mono">search_knowledge</span> tool runs. Results from other projects are labelled.</p>
+<div id="results"><div class="empty">Search to see what DevBrain remembers.</div></div>
+</section>
+
+<section id="view-all" hidden>
+<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px">
+<h1 id="all-title">All memories</h1>
+<span class="sub" id="all-sub">Pick a project to browse everything saved for it.</span>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+<select id="type-filter" aria-label="Type" style="width:180px"><option value="">All types</option></select>
+<input type="search" id="all-filter" placeholder="Filter by text" aria-label="Filter memories" style="flex:1 1 240px">
+</div>
+<div id="all-list"></div>
+</section>
+
+<section id="view-settings" hidden>
+<h1 style="margin-bottom:16px">Settings</h1>
+<div class="cards" id="stat-cards"></div>
+<div style="margin-top:24px;display:flex;flex-direction:column;gap:10px;max-width:560px">
+<span class="label">Connect Claude Code to this server</span>
+<div class="code" id="connect-cmd"></div>
+<p class="hint">Replace YOUR_TOKEN with this server's DEVBRAIN_TOKEN. Run it in your own terminal so the token stays out of chats.</p>
+<button class="btn ghost" id="signout" type="button" style="align-self:flex-start">Forget token in this tab</button>
+</div>
+</section>
+</main>
+
+<aside class="detail" id="detail">
+<span class="label">Selected memory</span>
+<div class="empty" id="detail-empty">Select a memory to see all of it.</div>
+<div id="detail-body" hidden></div>
+</aside>
+</div>
+
+<script>
+(function () {
+  var KEY = 'devbrain-token';
+  var token = '';
+  try {
+    var m = /[#&]token=([^&]+)/.exec(location.hash);
+    if (m) { sessionStorage.setItem(KEY, decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); }
+    token = sessionStorage.getItem(KEY) || '';
+  } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+    if (opts.body) opts.headers['Content-Type'] = 'application/json';
+    return fetch(path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (b) {
+        if (r.status === 401) { var e = new Error('unauthorized'); e.status = 401; throw e; }
+        if (!r.ok) throw new Error(b.error || ('HTTP ' + r.status));
+        return b;
+      });
+    });
+  }
+  function day(ts) { return ts ? new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; }
+
+  var state = { projects: [], projectId: '', entries: [], view: 'recall' };
+
+  // ── sign in ───────────────────────────────────────────────────────────────
+  function showLogin(msg) {
+    $('app').hidden = true; $('login').hidden = false;
+    $('login-err').hidden = !msg; $('login-err').textContent = msg || '';
+    $('token-input').focus();
+  }
+  $('token-save').addEventListener('click', function () {
+    token = $('token-input').value.trim();
+    try { sessionStorage.setItem(KEY, token); } catch (e) {}
+    boot();
+  });
+  $('token-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('token-save').click(); });
+  $('signout').addEventListener('click', function () {
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    token = ''; showLogin('');
+  });
+
+  // ── views ────────────────────────────────────────────────────────────────
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+  });
+  function setView(v) {
+    state.view = v;
+    ['recall', 'all', 'settings'].forEach(function (n) { $('view-' + n).hidden = n !== v; });
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      if (b.getAttribute('data-view') === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (v === 'all') loadProject();
+  }
+
+  // ── detail panel ─────────────────────────────────────────────────────────
+  function showDetail(e) {
+    $('detail-empty').hidden = true;
+    var h = '<h2>' + esc(e.title) + '</h2>';
+    h += '<div class="tags"><span class="tag" style="color:var(--accent);border-color:var(--accent)">' + esc(e.type) + '</span>';
+    (e.tags || []).forEach(function (t) { h += '<span class="tag">#' + esc(t) + '</span>'; });
+    h += '</div>';
+    h += '<div class="pre">' + esc(e.content) + '</div>';
+    if (e.errorPattern) h += '<span class="label">Error pattern</span><div class="code">' + esc(e.errorPattern) + '</div>';
+    h += '<dl>';
+    if (e.project) h += '<dt>project</dt><dd>' + esc(e.project) + '</dd>';
+    if (e.match) h += '<dt>match</dt><dd>' + esc(e.match) + (e.matchType ? ' · ' + esc(e.matchType) : '') + '</dd>';
+    if (e.category) h += '<dt>category</dt><dd>' + esc(e.category) + '</dd>';
+    if (e.origin) h += '<dt>origin</dt><dd>' + esc(e.origin) + '</dd>';
+    if (e.createdAt) h += '<dt>saved</dt><dd>' + esc(new Date(e.createdAt).toLocaleString()) + '</dd>';
+    if (e.retrievalCount != null) h += '<dt>shown</dt><dd>' + esc(e.retrievalCount) + ' times</dd>';
+    if (e.recallCount) h += '<dt>caught</dt><dd>' + esc(e.recallCount) + ' real failures</dd>';
+    if (e.supersededBy) h += '<dt>status</dt><dd>superseded</dd>';
+    if (e.id) h += '<dt>id</dt><dd>' + esc(e.id) + '</dd>';
+    h += '</dl>';
+    $('detail-body').innerHTML = h; $('detail-body').hidden = false;
+  }
+
+  function table(rows, cols) {
+    if (!rows.length) return '<div class="empty">Nothing here yet.</div>';
+    var h = '<table><thead><tr>' + cols.map(function (c) { return '<th' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + c.h + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (r, i) {
+      h += '<tr tabindex="0" data-i="' + i + '">' + cols.map(function (c) { return '<td' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + c.f(r) + '</td>'; }).join('') + '</tr>';
+    });
+    return h + '</tbody></table>';
+  }
+  function wireRows(container, rows) {
+    container.querySelectorAll('tbody tr').forEach(function (tr) {
+      function pick() {
+        container.querySelectorAll('tbody tr').forEach(function (x) { x.removeAttribute('aria-selected'); });
+        tr.setAttribute('aria-selected', 'true');
+        showDetail(rows[Number(tr.getAttribute('data-i'))]);
+      }
+      tr.addEventListener('click', pick);
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+  }
+  function memoryCell(r) { return '<div class="t-title">' + esc(r.title) + '</div><div class="t-body">' + esc(r.content) + '</div>'; }
+
+  // ── recall ───────────────────────────────────────────────────────────────
+  $('search-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = $('q').value.trim();
+    if (!q) return;
+    $('results').innerHTML = '<div class="empty">Searching…</div>';
+    var body = { query: q };
+    if ($('category').value) body.category = $('category').value;
+    if (/error|exception|cannot|failed|ENOENT|ECONN|TS\d{4}|\w+Error/.test(q)) body.error_pattern = q;
+    api('/api/search', { method: 'POST', body: JSON.stringify(body) }).then(function (b) {
+      var rows = b.results || [];
+      var cur = state.projects.find(function (p) { return p.id === state.projectId; });
+      var el = $('results');
+      el.innerHTML = rows.length ? table(rows, [
+        { h: 'Match', cls: '', f: function (r) { return '<span class="match' + ((r.matchType === 'pattern' || /very close/.test(r.match)) ? ' strong' : '') + '">' + esc(r.match) + '</span>'; } },
+        { h: 'Type', f: function (r) { return '<span class="kind">' + esc(r.type) + '</span>'; } },
+        { h: 'Memory', f: memoryCell },
+        { h: 'Project', cls: 'hide-sm', f: function (r) { return '<span class="kind">' + esc(r.project) + (cur && r.project !== cur.name ? ' · other' : '') + '</span>'; } },
+        { h: 'Saved', cls: 'hide-sm', f: function (r) { return '<span class="kind">' + esc(day(r.createdAt)) + '</span>'; } }
+      ]) : '<div class="empty">No close matches. DevBrain may simply have nothing on this yet.</div>';
+      wireRows(el, rows);
+    }).catch(handleErr($('results')));
+  });
+
+  // ── all memories ─────────────────────────────────────────────────────────
+  function loadProject() {
+    var el = $('all-list');
+    if (!state.projectId) { $('all-title').textContent = 'All memories'; $('all-sub').textContent = 'Pick a project on the left to browse everything saved for it.'; el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="empty">Loading…</div>';
+    api('/api/project?id=' + encodeURIComponent(state.projectId)).then(function (b) {
+      var entries = [];
+      (b.sections || []).forEach(function (s) { (s.entries || []).forEach(function (e) { e.project = b.project && b.project.name; entries.push(e); }); });
+      entries.sort(function (a, c) { return (c.createdAt || 0) - (a.createdAt || 0); });
+      state.entries = entries;
+      $('all-title').textContent = (b.project && b.project.name) || 'Project';
+      $('all-sub').textContent = b.total + ' memories' + (b.supersededCount ? ' · ' + b.supersededCount + ' superseded' : '');
+      var types = {}; entries.forEach(function (e) { types[e.type] = 1; });
+      $('type-filter').innerHTML = '<option value="">All types</option>' + Object.keys(types).sort().map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('');
+      renderAll();
+    }).catch(handleErr(el));
+  }
+  function renderAll() {
+    var t = $('type-filter').value, f = $('all-filter').value.trim().toLowerCase();
+    var rows = state.entries.filter(function (e) {
+      return (!t || e.type === t) && (!f || (e.title + ' ' + e.content + ' ' + (e.tags || []).join(' ')).toLowerCase().indexOf(f) >= 0);
+    });
+    var el = $('all-list');
+    el.innerHTML = table(rows, [
+      { h: 'Type', f: function (r) { return '<span class="kind">' + esc(r.type) + (r.supersededBy ? ' · old' : '') + '</span>'; } },
+      { h: 'Memory', f: memoryCell },
+      { h: 'Saved', cls: 'hide-sm', f: function (r) { return '<span class="kind">' + esc(r.timeAgo || day(r.createdAt)) + '</span>'; } }
+    ]);
+    wireRows(el, rows);
+  }
+  $('type-filter').addEventListener('change', renderAll);
+  $('all-filter').addEventListener('input', renderAll);
+  $('project').addEventListener('change', function () { state.projectId = $('project').value; if (state.view === 'all') loadProject(); });
+
+  function handleErr(el) {
+    return function (err) {
+      if (err.status === 401) { showLogin('That token was refused. Check it against DEVBRAIN_TOKEN on the server.'); return; }
+      el.innerHTML = '<div class="err">' + esc(err.message) + '</div>';
+    };
+  }
+
+  // ── boot ─────────────────────────────────────────────────────────────────
+  function boot() {
+    Promise.all([api('/api/health'), api('/api/projects'), api('/api/stats')]).then(function (r) {
+      var health = r[0], projects = r[1].projects || [], stats = r[2];
+      $('login').hidden = true; $('app').hidden = false;
+      state.projects = projects;
+      $('st-storage').innerHTML = '<span class="dot ok"></span>' + esc(health.storage || 'ok');
+      $('st-count').textContent = stats.totalEntries;
+      $('st-projects').textContent = stats.totalProjects;
+      $('project').innerHTML = '<option value="">All projects</option>' + projects.map(function (p) {
+        return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + p.total + ')</option>';
+      }).join('');
+      if (state.projectId) $('project').value = state.projectId;
+      var c = stats.counts || {};
+      $('stat-cards').innerHTML = [['memories', stats.totalEntries], ['projects', stats.totalProjects], ['fixes', c.fix], ['decisions', c.decision], ['bugs', c.bug], ['lessons', c.lesson]]
+        .map(function (x) { return '<div class="card"><div class="label">' + x[0] + '</div><div class="n">' + esc(x[1] || 0) + '</div></div>'; }).join('');
+      $('connect-cmd').textContent = 'claude mcp add --transport http devbrain ' + location.origin + '/mcp --header "Authorization: Bearer YOUR_TOKEN"';
+      $('q').focus();
+    }).catch(function (err) {
+      if (err.status === 401) { showLogin(token ? 'That token was refused. Check it against DEVBRAIN_TOKEN on the server.' : ''); return; }
+      $('login').hidden = true; $('app').hidden = false;
+      $('st-storage').innerHTML = '<span class="dot bad"></span>error';
+      $('results').innerHTML = '<div class="err">' + esc(err.message) + '</div>';
+    });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

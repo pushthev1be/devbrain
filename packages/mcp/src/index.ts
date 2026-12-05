@@ -29,7 +29,10 @@ import { nanoid } from 'nanoid';
 // required at the point of use instead.
 type RunAgent = typeof import('./agent').runAgent;
 import { HTML_DASHBOARD } from './dashboard';
-import { bindHost, checkRequest, startupRefusal } from './httpGuard';
+import { HTML_LANDING } from './landing';
+import { HTML_EXPLORER } from './explorer';
+import { logoSvg } from './brand';
+import { bindHost, checkRequest, isLoopback, startupRefusal } from './httpGuard';
 
 // The npm build loads ~/.devbrain/.env (GEMINI_API_KEY, Vertex AI vars,
 // MONGODB_URI, …); a real environment variable takes precedence, but only when
@@ -562,9 +565,21 @@ const httpServer = createServer(async (req, res) => {
       // needs none, and nothing else is meant to call this from a browser.
       if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
-      if (req.method === 'GET' && url === '/') {
+      // Pages. On a public deployment "/" is the product's landing page and the
+      // app lives at /app; on localhost "/" stays the dashboard, which is where
+      // /devbrain:dashboard sends people. The dashboard is at /dashboard on both.
+      if (req.method === 'GET' && (url === '/' || url === '/app' || url === '/dashboard')) {
+        const page = url === '/app' ? HTML_EXPLORER
+          : url === '/dashboard' || isLoopback(HOST) ? HTML_DASHBOARD
+          : HTML_LANDING;
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(HTML_DASHBOARD);
+        res.end(page);
+        return;
+      }
+
+      if (req.method === 'GET' && url === '/favicon.svg') {
+        res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' });
+        res.end(logoSvg());
         return;
       }
 

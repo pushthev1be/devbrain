@@ -393,9 +393,15 @@ Filed under Unfiled: ${repoRoot} is not a project. Pass project_path to file it 
         res.end();
         return;
       }
-      if (req.method === "GET" && url === "/") {
+      if (req.method === "GET" && (url === "/" || url === "/app" || url === "/dashboard")) {
+        const page = url === "/app" ? devbrainMcp1.HTML_EXPLORER : url === "/dashboard" || devbrainMcp1.isLoopback(HOST) ? devbrainMcp1.HTML_DASHBOARD : devbrainMcp1.HTML_LANDING;
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-        res.end(devbrainMcp1.HTML_DASHBOARD);
+        res.end(page);
+        return;
+      }
+      if (req.method === "GET" && url === "/favicon.svg") {
+        res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" });
+        res.end(devbrainMcp1.logoSvg());
         return;
       }
       if (req.method === "GET" && url === "/health") {
