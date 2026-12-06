@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin.json",
   "name": "devbrain",
   "displayName": "DevBrain",
-  "version": "0.4.0",
-  "description": "Teaches Claude to use your own DevBrain server as long-term memory: read past fixes and decisions before a task, and save new ones after. Needs a DevBrain server, which you run and connect with one command.",
+  "version": "0.6.0",
+  "description": "Teaches Claude to use your own DevBrain server as long-term memory: read past fixes and decisions before a task, and save new ones after. Needs a DevBrain server, which you host and connect yourself.",
   "author": {
     "name": "DevBrain"
   },

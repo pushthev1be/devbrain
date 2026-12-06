@@ -4,7 +4,8 @@ This plugin is instructions for Claude. It contains no code, connects to no
 server and collects nothing itself.
 
 - **Where data goes.** If you connect a DevBrain server to Claude Code, the
-  entries Claude saves and the queries it searches with go to that server.
+  entries Claude saves, the queries it searches with, and the project's folder
+  name and path go to that server.
   Whoever runs it holds the data. If you run it yourself, that is you.
 - **Your token.** You give it to Claude Code when you connect the server. This
   plugin never asks for it or stores it.
