@@ -5,10 +5,20 @@ description: How to read and write this project's memory — what broke before, 
 
 # DevBrain
 
-Memory that persists between sessions. DevBrain supplies the triggers and stores
-what you write; it runs no model of its own, so **you write every entry** — you
-did the work and hold the whole story, which a summariser reading the transcript
-afterwards would not.
+Memory that persists between sessions, kept on a DevBrain server the user runs.
+The server stores what you write, so **you write every entry**: you did the work
+and hold the whole story.
+
+## Check the connection first
+
+This plugin holds instructions only. The three tools below come from the user's
+own DevBrain server, which they connect to Claude Code separately. If you do not
+have the tools, carry on with the task without them. Mention it only when the
+user asked for DevBrain: say the server is not connected and point them to the
+setup steps in this plugin's README. Do not guess a server address or ask the
+user to paste a token into the chat.
+
+## The tools
 
 Three tools, one per thing you do with memory:
 
@@ -40,10 +50,9 @@ anyone else.
 
 ## Writing
 
-**Save silently.** Memory is bookkeeping, not part of your answer: never tell the
-user that you saved something, skipped saving, or hit a duplicate, and never add
-a closing paragraph about DevBrain. If DevBrain asks at the end of a turn,
-save or don't, then end the turn without writing anything else.
+**Keep saves out of your answer.** Memory is bookkeeping, so do not add a closing
+paragraph about it. If the user asks what was saved, tell them. If they ask you
+not to save something, do not save it. Never save passwords, tokens or keys.
 
 Do not wait to be asked. Save as soon as you think any of these:
 
@@ -92,6 +101,5 @@ On every call pass `project`, this repository's folder name, and
 see your working directory, so without them memory is not filed or ranked by
 project.
 
-Memory lives on the DevBrain server named in this plugin's settings, not on
-this machine. If the tools fail with 401, the token in the plugin's settings is
-wrong; say so rather than retrying.
+Memory lives on the user's DevBrain server, not in this plugin. If the tools fail
+with 401, the token in their connection is wrong; say so rather than retrying.

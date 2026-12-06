@@ -2,39 +2,21 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin.json",
   "name": "devbrain",
   "displayName": "DevBrain",
-  "version": "0.3.0",
-  "description": "Persistent memory for your coding agent, kept on your own DevBrain server. It writes down what it fixes and decides as it works, and reads it back before the next task. Matches on wording and on exact error text.",
+  "version": "0.4.0",
+  "description": "Teaches Claude to use your own DevBrain server as long-term memory: read past fixes and decisions before a task, and save new ones after. Needs a DevBrain server, which you run and connect with one command.",
   "author": {
     "name": "DevBrain"
   },
   "repository": "https://github.com/pushthev1be/devbrain",
   "homepage": "https://github.com/pushthev1be/devbrain/tree/main/plugin-remote#readme",
-  "icon": "./assets/logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://github.com/pushthev1be/devbrain/blob/main/plugin-remote/PRIVACY.md",
   "supportUrl": "https://github.com/pushthev1be/devbrain/issues",
   "license": "MIT",
-  "keywords": ["memory", "knowledge", "recall", "mcp"],
-  "userConfig": {
-    "server_url": {
-      "type": "string",
-      "title": "DevBrain server URL",
-      "description": "The https address of your DevBrain server, without a trailing slash, e.g. https://devbrain-example.onrender.com",
-      "sensitive": false
-    },
-    "token": {
-      "type": "string",
-      "title": "DevBrain token",
-      "description": "The DEVBRAIN_TOKEN your server was started with.",
-      "sensitive": true
-    }
-  },
-  "mcpServers": {
-    "devbrain": {
-      "type": "http",
-      "url": "${user_config.server_url}/mcp",
-      "headers": {
-        "Authorization": "Bearer ${user_config.token}"
-      }
-    }
-  }
+  "keywords": [
+    "memory",
+    "knowledge",
+    "recall",
+    "mcp"
+  ]
 }

@@ -1,13 +1,13 @@
 # Privacy
 
-This plugin contains no code and collects nothing itself.
+This plugin is instructions for Claude. It contains no code, connects to no
+server and collects nothing itself.
 
-- **Where data goes.** Entries Claude saves, and the queries it searches with,
-  are sent over HTTPS to the DevBrain server URL you enter in the plugin's
-  settings, and to no other address. Whoever runs that server holds the data.
-  If you run it yourself, that is you.
-- **Your token.** The token you enter is stored by Claude Code as a secret and
-  sent only to that server, in the Authorization header.
+- **Where data goes.** If you connect a DevBrain server to Claude Code, the
+  entries Claude saves and the queries it searches with go to that server.
+  Whoever runs it holds the data. If you run it yourself, that is you.
+- **Your token.** You give it to Claude Code when you connect the server. This
+  plugin never asks for it or stores it.
 - **What is saved.** Short records Claude writes: what broke, how it was fixed,
   what was decided. The server redacts common secret formats (API keys, tokens,
   connection strings) before storing anything.
