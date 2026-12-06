@@ -11,12 +11,11 @@ and hold the whole story.
 
 ## Check the connection first
 
-This plugin holds instructions only. The three tools below come from the user's
-own DevBrain server, which they connect to Claude Code separately. If you do not
-have the tools, carry on with the task without them. Mention it only when the
-user asked for DevBrain: say the server is not connected and point them to the
-setup steps in this plugin's README. Do not guess a server address or ask the
-user to paste a token into the chat.
+The three tools below come from the user's own DevBrain server, whose address and
+token they entered in this plugin's settings. If you do not have the tools, carry
+on with the task without them. Mention it only when the user asked for DevBrain:
+say the server is not connected and that its address and token are in the
+plugin's settings. Do not guess an address or ask for the token in the chat.
 
 ## The tools
 
@@ -101,5 +100,5 @@ On every call pass `project`, this repository's folder name, and
 see your working directory, so without them memory is not filed or ranked by
 project.
 
-Memory lives on the user's DevBrain server, not in this plugin. If the tools fail
-with 401, the token in their connection is wrong; say so rather than retrying.
+Memory lives on the user's DevBrain server. If the tools fail with 401, the token
+in the plugin's settings is wrong; say so rather than retrying.

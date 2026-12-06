@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin.json",
   "name": "devbrain",
   "displayName": "DevBrain",
-  "version": "0.4.0",
-  "description": "Teaches Claude to use your own DevBrain server as long-term memory: read past fixes and decisions before a task, and save new ones after. Needs a DevBrain server, which you run and connect with one command.",
+  "version": "0.5.0",
+  "description": "Long-term memory for Claude on a DevBrain server you run yourself: read past fixes and decisions before a task, and save new ones after. Asks for your server's address and token when you install it.",
   "author": {
     "name": "DevBrain"
   },
@@ -18,5 +18,30 @@
     "knowledge",
     "recall",
     "mcp"
-  ]
+  ],
+  "userConfig": {
+    "server_url": {
+      "type": "string",
+      "title": "DevBrain server address",
+      "description": "The whole https address of your own DevBrain server's MCP endpoint, ending in /mcp. Example: https://devbrain.example.com/mcp",
+      "required": true,
+      "sensitive": false
+    },
+    "token": {
+      "type": "string",
+      "title": "DevBrain token",
+      "description": "The DEVBRAIN_TOKEN your server was started with.",
+      "required": true,
+      "sensitive": true
+    }
+  },
+  "mcpServers": {
+    "devbrain": {
+      "type": "http",
+      "url": "${user_config.server_url}",
+      "headers": {
+        "Authorization": "Bearer ${user_config.token}"
+      }
+    }
+  }
 }
