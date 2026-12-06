@@ -10,8 +10,8 @@ message, stack trace line or failing command output, pass it verbatim as
 `error_pattern` — unmodified, including punctuation and paths, because the
 literal form is what matches a stored pattern. Otherwise pass it as the query.
 
-If that tool is not available, say that the DevBrain server is not connected and
-that its address and token are in this plugin's settings, and stop.
+If that tool is not available, say that no DevBrain server is connected, point to
+the setup steps in this plugin's README, and stop.
 
 Then report what came back: for each hit, what it was and what the fix or
 decision was, with the id. If the results say none of them is a close match,
