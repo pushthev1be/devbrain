@@ -1,4 +1,4 @@
-<img src="assets/logo.png" alt="" width="56" height="56">
+<img src=".claude-plugin/icon.png" alt="" width="56" height="56">
 
 # DevBrain
 
@@ -6,10 +6,13 @@ Persistent memory for your coding agent. It writes down what it fixes and decide
 as it works, and reads it back before the next task, so the next session already
 knows what broke before, what was decided, and why.
 
-This plugin holds no code. It connects Claude Code to **your own DevBrain
-server** over HTTPS, and teaches Claude when to read and write memory.
+This plugin is instructions only: it teaches Claude when to read and write
+memory. The memory itself lives on **your own DevBrain server**, which you run
+and connect to Claude Code. Without a connected server the plugin does nothing.
 
 ## What you get
+
+Your server provides three tools, and the plugin tells Claude when to use them:
 
 | Tool | When Claude calls it |
 |---|---|
@@ -25,9 +28,17 @@ And one command: `/devbrain:search <error>`. Exact error text works best.
    blueprint are in [pushthev1be/devbrain](https://github.com/pushthev1be/devbrain).
    It needs a `DEVBRAIN_TOKEN` and, on hosts without a persistent disk, a
    `MONGODB_URI`.
-2. Install this plugin. Claude Code asks for two settings:
-   - **DevBrain server URL**: your server's https address, no trailing slash
-   - **DevBrain token**: the server's `DEVBRAIN_TOKEN`, stored as a secret
+2. Install this plugin.
+3. Connect your server. In a terminal, with your own address and token:
+
+   ```
+   claude mcp add --transport http --scope user devbrain https://YOUR-SERVER/mcp --header "Authorization: Bearer YOUR_TOKEN"
+   ```
+
+   `YOUR_TOKEN` is the server's `DEVBRAIN_TOKEN`. Claude Code keeps it in its own
+   settings on your computer. `--scope user` makes the server available in all
+   your projects.
+4. Start a new session and run `/mcp`. `devbrain` should show as connected.
 
 ## Want it automatic?
 
@@ -39,7 +50,7 @@ briefing, failed-command matching and a local store, is in
 ## Privacy
 
 See [PRIVACY.md](PRIVACY.md). In short: what Claude saves goes to the server
-you configured and nowhere else.
+you connected. The plugin itself sends nothing.
 
 ## License
 
