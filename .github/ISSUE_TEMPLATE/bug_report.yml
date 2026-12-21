@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in DevBrain doesn't work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `devbrain ...`
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where
+      options:
+        - Claude Code plugin (local)
+        - Directory plugin (remote server)
+        - CLI
+        - MCP server / dashboard
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: 0.6.0 or 2c666ce
+  - type: input
+    id: env
+    attributes:
+      label: OS and Node version
+      placeholder: macOS 15, Node 22.4
+  - type: dropdown
+    id: storage
+    attributes:
+      label: Storage
+      options:
+        - Local (~/.devbrain/db.json)
+        - MongoDB Atlas
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      description: Redact any secrets or private memory contents first.
+      render: text
