@@ -373,12 +373,14 @@ Credentials are scrubbed before anything is stored or sent to Gemini: API keys a
 ### Working on DevBrain itself
 
 ```bash
-npm test          # 485 tests
+npm test          # the full suite, offline
 npm run icons     # regenerate stack marks from simple-icons
 npm run brand     # regenerate assets/logo.svg from the one definition of the mark
 ```
 
 Both generated files are checked by tests rather than trusted: add a framework to the stack detector and forget `npm run icons`, and the suite fails by name with the command to run.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the repo layout and how to open a pull request.
 
 ### Watch it work
 
